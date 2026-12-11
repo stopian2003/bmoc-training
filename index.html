@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BMOC Training">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Big Man on Campus Training</title>
+<style>
+:root{color-scheme:dark;--bg:#101316;--panel:#1b2025;--panel2:#242b32;--line:#343d46;--text:#f3f4f5;--muted:#aab3bc;--gold:#d5a84c;--green:#79bd8c;--red:#e17d72}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;background:#171a1e;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.kicker{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:800}.brand{font-size:23px;font-weight:900;letter-spacing:.3px;margin-top:4px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px}.tabs{position:fixed;z-index:8;bottom:0;left:0;right:0;display:flex;background:#171a1e;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+.tabs button{background:none;border:0;color:var(--muted);font-size:11px;padding:7px 12px;display:flex;flex-direction:column;align-items:center;gap:4px}.tabs button.active{color:var(--gold)}.tabs b{font-size:19px}
+h2{font-size:20px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.stat strong{display:block;font-size:25px;margin-top:4px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.workout-pick{display:flex;gap:8px;margin:12px 0}.workout-pick button,.btn{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 13px;font-weight:700}.workout-pick button.active,.btn.primary{background:var(--gold);color:#171a1e;border-color:var(--gold)}.exercise{padding:12px 0;border-top:1px solid var(--line)}.exercise:first-of-type{border-top:0}.exercise-name{font-weight:800}.exercise-meta{font-size:12px;color:var(--muted);margin:3px 0 9px}.set-head,.setline{display:grid;grid-template-columns:30px 1fr 1fr 34px;gap:7px;align-items:center}.set-head{font-size:10px;color:var(--muted);text-transform:uppercase;margin-bottom:5px}.setline{margin:5px 0}.setline input,.field input,.field textarea,.field select{width:100%;background:#111519;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;min-width:0}.setline input{padding:8px;font-size:14px}.setline input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);justify-self:center}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field textarea{min-height:70px;resize:vertical}.btn{cursor:pointer}.btn:disabled{opacity:.45}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hint{background:#2a261d;border:1px solid #65502c;color:#f0d69e;border-radius:10px;padding:10px;font-size:12px;margin:10px 0}.badge{font-size:10px;color:var(--gold);border:1px solid #705b32;border-radius:20px;padding:4px 7px}
+.logitem{border-top:1px solid var(--line);padding:11px 0}.logitem:first-child{border-top:0}.empty{padding:22px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+@media(min-width:600px){main{padding:22px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="kicker">STRENGTH • CONSISTENCY • PROGRESS</div><div class="brand">BIG MAN ON CAMPUS</div><div class="sub">5×5 strength + hypertrophy • personal training log</div></header>
+<main id="app"></main>
+<nav class="tabs">
+<button data-tab="workout" class="active"><b>▤</b>Workout</button>
+<button data-tab="running"><b>⌁</b>Running</button>
+<button data-tab="history"><b>◷</b>History</button>
+<button data-tab="settings"><b>⚙</b>Backup</button>
+</nav>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+<script>
+const PROGRAM = {
+ A:{name:"Workout A — Strength",day:"Monday",items:[
+ ["Goblet squat","5×5","strength",5,5],["Dumbbell bench press","5×5","strength",5,5],["Dumbbell row (each side)","5×5","strength",5,5],["Romanian deadlift","3×8","accessory",3,8],["Dumbbell curl","3×10–12","range",3,12],["Plank","3×30–45 sec","timed",3,45]]},
+ B:{name:"Workout B — Hypertrophy",day:"Wednesday",items:[
+ ["Leg press","3×8–12","range",3,12],["Incline dumbbell press","3×8–12","range",3,12],["Lat pulldown","3×8–12","range",3,12],["Dumbbell lateral raise","3×10–15","range",3,15],["Cable triceps pushdown","3×10–12","range",3,12],["Dead bug (each side)","3×8–10","range",3,10]]},
+ C:{name:"Workout C — Strength + Volume",day:"Saturday",items:[
+ ["Dumbbell split squat (each leg)","3×8","accessory",3,8],["Dumbbell shoulder press","5×5","strength",5,5],["Seated cable row","5×5","strength",5,5],["Leg curl","3×10–12","range",3,12],["Hammer curl","3×10–12","range",3,12],["Overhead dumbbell triceps extension","3×10–12","range",3,12],["Farmer’s walk","3 rounds","carry",3,0]]}
+};
+const KEY="bmoc_training_v1";
+let data=loadData(), tab="workout", selected="A", draft={}, runDraft={date:today(),distance:"",minutes:"",notes:""};
+function today(){return new Date().toISOString().slice(0,10)}
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{workouts:[],runs:[]}}catch(e){return {workouts:[],runs:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDate(s){return new Date(s+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
+function allExercises(){return Object.values(PROGRAM).flatMap(w=>w.items)}
+function latestFor(name){for(const w of data.workouts){const e=w.exercises?.find(x=>x.name===name);if(e)return e}return null}
+function suggestion(item){const prev=latestFor(item[0]);if(!prev)return "Start conservatively; leave 1–3 reps in reserve.";const done=prev.sets?.filter(s=>s.done);if(!done?.length)return "Repeat a comfortable working weight.";const max=Number(done[0].weight)||0; if(item[2]==="strength"&&done.length===item[3]&&done.every(s=>Number(s.reps)>=item[4]))return `Last time: ${max} lb. If all sets were clean, try ${max+2.5} lb.`;if(item[2]==="range"&&done.length===item[3]&&done.every(s=>Number(s.reps)>=item[4]))return `Last time: ${max} lb. You hit the top of the range—consider the smallest increase.`;return `Last session: ${max||"—"} lb. Aim for clean reps and steady progress.`}
+function initDraft(){draft={};PROGRAM[selected].items.forEach(it=>{const prev=latestFor(it[0]);draft[it[0]]=Array.from({length:it[3]},(_,i)=>({weight:prev?.sets?.[i]?.weight||"",reps:prev?.sets?.[i]?.reps||String(it[4]||""),done:false}))})}
+function render(){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));const app=document.getElementById("app");app.innerHTML=tab==="workout"?workoutView():tab==="running"?runningView():tab==="history"?historyView():settingsView();wire()}
+function workoutView(){const total=data.workouts.length, miles=data.runs.reduce((a,r)=>a+Number(r.distance||0),0);return `
+<div class="grid"><div class="stat"><span>Workouts logged</span><strong>${total}</strong></div><div class="stat"><span>Total miles</span><strong>${miles.toFixed(1)}</strong></div></div>
+<div class="row"><h2>Training session</h2><span class="badge">3 DAYS / WEEK</span></div>
+<div class="workout-pick">${["A","B","C"].map(k=>`<button data-workout="${k}" class="${selected===k?"active":""}">${k}</button>`).join("")}</div>
+<div class="card"><div class="row"><div><h3>${PROGRAM[selected].name}</h3><div class="muted small">${PROGRAM[selected].day} • Set-based training</div></div><span class="badge">PLAN</span></div>
+<div class="hint">Use controlled reps and leave 1–3 reps in reserve on the main lifts. Rest 2–3 min for 5×5; 60–90 sec for accessories. Stop or modify anything that causes pain.</div>
+<div class="field"><label>Session date</label><input id="sessionDate" type="date" value="${today()}"></div>
+${PROGRAM[selected].items.map(it=>`<section class="exercise"><div class="exercise-name">${it[0]}</div><div class="exercise-meta">${it[1]} • ${suggestion(it)}</div><div class="set-head"><span>Set</span><span>Weight (lb)</span><span>Reps / sec</span><span>Done</span></div>
+${draft[it[0]].map((s,i)=>`<div class="setline"><span class="muted small">${i+1}</span><input inputmode="decimal" aria-label="Weight set ${i+1}" data-ex="${esc(it[0])}" data-i="${i}" data-field="weight" placeholder="lb" value="${esc(s.weight)}"><input inputmode="decimal" aria-label="Reps set ${i+1}" data-ex="${esc(it[0])}" data-i="${i}" data-field="reps" placeholder="${it[2]==="timed"?"sec":"reps"}" value="${esc(s.reps)}"><input type="checkbox" aria-label="Set completed" data-ex="${esc(it[0])}" data-i="${i}" data-field="done" ${s.done?"checked":""}></div>`).join("")}
+</section>`).join("")}
+<div class="field"><label>Session notes</label><textarea id="sessionNotes" placeholder="Energy, form, adjustments, how you felt..."></textarea></div>
+<div class="btnrow"><button class="btn primary" id="saveWorkout">Save workout</button><button class="btn" id="resetWorkout">Reset session</button></div></div>`}
+function runningView(){const miles=data.runs.reduce((a,r)=>a+Number(r.distance||0),0);return `<h2>Running log</h2><div class="grid"><div class="stat"><span>Total miles logged</span><strong>${miles.toFixed(1)}</strong></div><div class="stat"><span>Runs logged</span><strong>${data.runs.length}</strong></div></div><div class="card"><h3>Log a run</h3><div class="field"><label>Date</label><input id="runDate" type="date" value="${esc(runDraft.date)}"></div><div class="grid"><div class="field"><label>Distance (miles)</label><input id="runDistance" inputmode="decimal" placeholder="e.g. 3.25" value="${esc(runDraft.distance)}"></div><div class="field"><label>Time (minutes)</label><input id="runMinutes" inputmode="decimal" placeholder="optional" value="${esc(runDraft.minutes)}"></div></div><div class="field"><label>Notes</label><textarea id="runNotes" placeholder="Route, pace, how you felt...">${esc(runDraft.notes)}</textarea></div><button class="btn primary" id="saveRun">Save run</button></div><div class="card"><h3>Recent runs</h3>${data.runs.length?data.runs.slice(0,12).map(r=>`<div class="logitem"><div class="row"><b>${Number(r.distance).toFixed(2)} mi</b><span class="muted small">${fmtDate(r.date)}</span></div><div class="muted small">${r.minutes?`${r.minutes} min • ${(Number(r.minutes)/Number(r.distance)).toFixed(1)} min/mi`:""} ${esc(r.notes||"")}</div></div>`).join(""):`<div class="empty">Your runs will appear here.</div>`}</div>`}
+function historyView(){const sessions=data.workouts;return `<h2>Training history</h2><div class="grid"><div class="stat"><span>Sessions</span><strong>${sessions.length}</strong></div><div class="stat"><span>Runs</span><strong>${data.runs.length}</strong></div></div><div class="card"><h3>Recent workouts</h3>${sessions.length?sessions.slice(0,20).map(w=>`<div class="logitem"><div class="row"><b>${esc(w.name)}</b><span class="muted small">${fmtDate(w.date)}</span></div><div class="muted small">${w.exercises.map(e=>`${esc(e.name)}: ${e.sets.filter(s=>s.done).length}/${e.sets.length} sets`).join(" · ")}</div>${w.notes?`<div class="small">${esc(w.notes)}</div>`:""}</div>`).join(""):`<div class="empty">No workouts saved yet. Complete your first session to start building your history.</div>`}</div><div class="card"><h3>Latest working weights</h3>${allExercises().map(it=>{const p=latestFor(it[0]);return `<div class="logitem row"><span>${esc(it[0])}</span><b>${p?.sets?.find(s=>s.done)?.weight?esc(p.sets.find(s=>s.done).weight)+" lb":"—"}</b></div>`}).join("")}</div>`}
+function settingsView(){return `<h2>Backup & settings</h2><div class="card"><h3>Your training data</h3><p class="muted small">Workouts and runs are stored locally in this browser on this device. Export a backup regularly, especially before changing phones or clearing browser data.</p><div class="btnrow"><button class="btn primary" id="exportData">Export backup</button><button class="btn" id="importData">Import backup</button></div><div class="field"><label>Delete all local training data</label><button class="btn" id="clearData">Clear data</button></div></div><div class="card"><h3>Progression rules</h3><p class="muted small">5×5 lifts: when every set reaches five clean reps, add the smallest practical increment next time. Accessories: when all sets reach the top of the rep range, increase slightly. Keep 1–3 reps in reserve; no forced reps or max testing.</p><p class="muted small">This is a training log, not medical advice. Adjust around your running recovery and any recurring knee or calf symptoms.</p></div><div class="card"><h3>Install on iPhone</h3><p class="muted small">After this app is hosted securely, open its link in Safari, tap Share, then Add to Home Screen. It can then launch like an app and work offline after its first load.</p></div>`}
+function wire(){
+document.querySelectorAll("[data-workout]").forEach(b=>b.onclick=()=>{selected=b.dataset.workout;initDraft();render()});
+document.querySelectorAll("[data-ex]").forEach(el=>el.oninput=()=>{const s=draft[el.dataset.ex][Number(el.dataset.i)];s[el.dataset.field]=el.type==="checkbox"?el.checked:el.value});
+const save=document.getElementById("saveWorkout");if(save)save.onclick=()=>{const exercises=PROGRAM[selected].items.map(it=>({name:it[0],sets:draft[it[0]].map(s=>({...s}))}));if(!exercises.some(e=>e.sets.some(s=>s.done))){alert("Mark at least one completed set before saving.");return}data.workouts.unshift({id:crypto.randomUUID?.()||String(Date.now()),type:selected,name:PROGRAM[selected].name,date:document.getElementById("sessionDate").value||today(),notes:document.getElementById("sessionNotes").value,exercises});persist();initDraft();alert("Workout saved.");render()};
+const reset=document.getElementById("resetWorkout");if(reset)reset.onclick=()=>{initDraft();render()};
+const sr=document.getElementById("saveRun");if(sr)sr.onclick=()=>{const distance=Number(document.getElementById("runDistance").value);if(!(distance>0)){alert("Enter a distance greater than zero.");return}const r={date:document.getElementById("runDate").value||today(),distance,minutes:document.getElementById("runMinutes").value,notes:document.getElementById("runNotes").value};data.runs.unshift(r);persist();runDraft={date:today(),distance:"",minutes:"",notes:""};render()};
+const ex=document.getElementById("exportData");if(ex)ex.onclick=()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bmoc-training-backup.json";a.click();URL.revokeObjectURL(a.href)};
+const im=document.getElementById("importData");if(im)im.onclick=()=>document.getElementById("importFile").click();
+const cl=document.getElementById("clearData");if(cl)cl.onclick=()=>{if(confirm("Permanently clear all workouts and runs from this browser? Export a backup first if you want to keep them.")){data={workouts:[],runs:[]};persist();initDraft();render()}};
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());const incoming=obj.data||obj;if(!Array.isArray(incoming.workouts)||!Array.isArray(incoming.runs))throw Error("Invalid backup");if(confirm("Import this backup and replace the training data currently on this device?")){data=incoming;persist();render();alert("Backup imported.")}}catch(err){alert("Could not import that file. Please choose a valid BMOC backup.")}e.target.value=""};
+initDraft();render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
